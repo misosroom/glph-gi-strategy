@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GLPH 위장 자극 최소화 전략 — 3 SKU 처방 GI 톨러런스 분석</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #0a0a0b;
+  --surface: #111113;
+  --surface-2: #18181b;
+  --surface-3: #1f1f23;
+  --border: #27272a;
+  --border-light: #3f3f46;
+  --text: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --accent: #6366f1;
+  --accent-light: #818cf8;
+  --accent-glow: rgba(99, 102, 241, 0.15);
+  --green: #22c55e;
+  --green-dim: rgba(34, 197, 94, 0.12);
+  --amber: #f59e0b;
+  --amber-dim: rgba(245, 158, 11, 0.12);
+  --red: #ef4444;
+  --red-dim: rgba(239, 68, 68, 0.12);
+  --cyan: #06b6d4;
+  --cyan-dim: rgba(6, 182, 212, 0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.75;
+  min-height: 100vh;
+}
+
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10, 10, 11, 0.85);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  max-width: 1100px; margin: 0 auto;
+  padding: 16px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-mark {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--accent), #a855f7);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 14px; color: white;
+}
+.logo-text { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; }
+.logo-divider { width: 1px; height: 20px; background: var(--border-light); }
+.logo-sub { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+.header-meta {
+  display: flex; align-items: center; gap: 16px;
+  font-size: 13px; color: var(--text-secondary);
+}
+
+.content {
+  max-width: 1100px; margin: 0 auto;
+  padding: 48px 32px 120px;
+}
+
+.hero {
+  background: linear-gradient(135deg, var(--surface), var(--surface-2));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  margin-bottom: 48px;
+}
+.hero-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  background: var(--accent-glow);
+  color: var(--accent-light);
+  border-radius: 999px;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.5px; text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.hero h1 {
+  font-size: 36px; font-weight: 800;
+  letter-spacing: -1px; line-height: 1.25;
+  margin-bottom: 16px;
+}
+.hero-subtitle {
+  font-size: 17px; color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.section { margin-bottom: 56px; }
+.section-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.section-number {
+  width: 40px; height: 40px;
+  background: var(--accent); color: white;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 16px;
+}
+.section h2 {
+  font-size: 26px; font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.section h3 {
+  font-size: 19px; font-weight: 700;
+  margin: 28px 0 14px;
+  color: var(--text);
+}
+.section h4 {
+  font-size: 15px; font-weight: 600;
+  margin: 20px 0 10px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.section p {
+  color: var(--text-secondary); margin-bottom: 14px;
+}
+.section ul, .section ol {
+  color: var(--text-secondary);
+  padding-left: 24px; margin-bottom: 16px;
+}
+.section li { margin-bottom: 6px; }
+.section strong { color: var(--text); font-weight: 600; }
+.section a { color: var(--accent-light); text-decoration: none; }
+.section a:hover { text-decoration: underline; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 18px;
+}
+.card-title {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 18px; font-weight: 700;
+  margin-bottom: 16px;
+}
+.card-badge {
+  font-size: 11px; font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.card-badge.good { background: var(--green-dim); color: var(--green); }
+.card-badge.warn { background: var(--amber-dim); color: var(--amber); }
+.card-badge.bad { background: var(--red-dim); color: var(--red); }
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 16px 0;
+}
+.split-col {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 18px;
+}
+.split-col-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 12px;
+}
+.split-col.good .split-col-title { color: var(--green); }
+.split-col.bad .split-col-title { color: var(--red); }
+.split-col ul { padding-left: 18px; }
+.split-col li { font-size: 14px; margin-bottom: 6px; color: var(--text-secondary); }
+.split-col li strong { color: var(--text); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 14px;
+}
+th, td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+th {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+tr:hover td { background: var(--surface); }
+td.col-current { color: var(--text-muted); }
+td.col-recommend { color: var(--accent-light); font-weight: 500; }
+
+.callout {
+  padding: 20px 24px;
+  border-radius: var(--radius);
+  margin: 24px 0;
+  border: 1px solid var(--border);
+}
+.callout.success { background: var(--green-dim); border-color: var(--green); }
+.callout.warn { background: var(--amber-dim); border-color: var(--amber); }
+.callout.danger { background: var(--red-dim); border-color: var(--red); }
+.callout.info { background: var(--accent-glow); border-color: var(--accent); }
+.callout-title {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 700; font-size: 15px;
+  margin-bottom: 8px; color: var(--text);
+}
+
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  margin-bottom: 48px;
+}
+.toc-title {
+  font-size: 13px; font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+.toc ol {
+  list-style: none; padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 24px;
+}
+.toc li { font-size: 14px; }
+.toc li a {
+  display: block;
+  padding: 4px 0;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.toc li a:hover { color: var(--accent-light); }
+.toc-num {
+  display: inline-block;
+  width: 26px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.priority-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.priority-tag.p0 { background: var(--red); color: white; }
+.priority-tag.p1 { background: var(--amber); color: white; }
+.priority-tag.p2 { background: var(--cyan); color: white; }
+
+.footer {
+  margin-top: 80px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  .content { padding: 32px 20px 80px; }
+  .hero { padding: 28px 24px; }
+  .hero h1 { font-size: 26px; }
+  .toc ol { grid-template-columns: 1fr; }
+  .split { grid-template-columns: 1fr; }
+  .header-inner { padding: 14px 20px; }
+  .logo-divider, .logo-sub, .header-meta { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">G</div>
+      <span class="logo-text">GLPH</span>
+      <div class="logo-divider"></div>
+      <span class="logo-sub">GI Tolerance Strategy</span>
+    </div>
+    <div class="header-meta">
+      <span>2026.05</span>
+    </div>
+  </div>
+</header>
+
+<main class="content">
+
+<div class="hero">
+  <span class="hero-tag">Differentiation Strategy · GI-Friendly Formula</span>
+  <h1>위장 자극 최소화 — GLPH 핵심 차별화 전략</h1>
+  <p class="hero-subtitle">
+    GLP-1 사용자 80% 이상이 위장 부작용(메스꺼움, 변비, 설사, 복부 팽만)을 겪는다.
+    경쟁사가 외면하는 이 지점을 정면 차별화로 잡되, 현재 3 SKU 처방의 위장 자극 요소부터 정리해야 약속이 진실해진다.
+  </p>
+</div>
+
+<div class="toc">
+  <div class="toc-title">Table of Contents</div>
+  <ol>
+    <li><a href="#why"><span class="toc-num">1.</span>왜 위장 자극 최소화인가</a></li>
+    <li><a href="#irritants"><span class="toc-num">2.</span>위장 자극 원인 원료 패턴</a></li>
+    <li><a href="#sku1"><span class="toc-num">3.</span>SKU 1 (AFTER-1) 분석</a></li>
+    <li><a href="#sku2"><span class="toc-num">4.</span>SKU 2 (AFTER-HAIR) 분석</a></li>
+    <li><a href="#sku3"><span class="toc-num">5.</span>SKU 3 (AFTER-SKIN) 분석</a></li>
+    <li><a href="#new"><span class="toc-num">6.</span>GI-Friendly 강화 원료</a></li>
+    <li><a href="#legal"><span class="toc-num">7.</span>마케팅 표현의 법적 한계</a></li>
+    <li><a href="#oem"><span class="toc-num">8.</span>한아원·광동 변경 요청</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section" id="why">
+  <div class="section-header">
+    <div class="section-number">1</div>
+    <h2>왜 위장 자극 최소화인가</h2>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-title">한 줄 진단</div>
+    <p style="color: var(--text); margin: 0;">
+      GLP-1 환자의 가장 큰 미해결 고통이자, 경쟁사가 정면으로 다루지 못하는 영역. <strong>강력한 진입 각도.</strong>
+      단, 현재 GLPH 처방이 그 약속을 일부 깨고 있어 즉시 보정 필요.
+    </p>
+  </div>
+
+  <h3>전략적 가치</h3>
+  <ul>
+    <li><strong>GLP-1 부작용 1위 카테고리</strong> — 위고비·마운자로 사용자 80% 이상이 위장 부작용 경험 [업계 통념]</li>
+    <li><strong>경쟁사 사각지대</strong> — BariMelts·Vitafusion 등 어떤 GLP-1 케어 보충제도 "위장 자극 최소화"를 정면 차별화로 가져가지 못함</li>
+    <li><strong>의사 추천의 명확한 임상적 근거</strong> — 의사가 환자에게 "이건 위장에 부담 덜한 처방이에요"라고 말할 수 있음</li>
+    <li><strong>한국·미국 양쪽 시장에서 작동</strong> — Ozempic face 같은 신체 외관 케어 + 위장 케어 = 듀얼 메시지</li>
+    <li><strong>재구매 동기 강화</strong> — "이 제품 먹으니 속이 편하다" = 강력한 충성도 신호</li>
+  </ul>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section" id="irritants">
+  <div class="section-header">
+    <div class="section-number">2</div>
+    <h2>위장 자극 원인 원료 패턴</h2>
+  </div>
+
+  <p>GLP-1 환자에게 자극이 될 수 있는 주요 원료 카테고리:</p>
+
+  <table>
+    <thead>
+      <tr><th>자극 원인</th><th>영향</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>고용량 철분</td><td>메스꺼움·변비·구토 직격. GLP-1 환자에게 가장 큰 문제</td></tr>
+      <tr><td>고용량 마그네슘 (산화·구연산형)</td><td>삼투압 설사 유발</td></tr>
+      <tr><td>고용량 아연 (공복 시)</td><td>메스꺼움</td></tr>
+      <tr><td>저 pH 액상 (3.5~4.0)</td><td>산성 자극, 이미 염증 있는 위장에 부담</td></tr>
+      <tr><td>고용량 비타민C (액상 환경)</td><td>산성 자극 가중</td></tr>
+      <tr><td>L-아르기닌 고용량</td><td>메스꺼움·설사 알려진 부작용</td></tr>
+      <tr><td>MSM</td><td>가스·복부 팽만 사례 보고</td></tr>
+      <tr><td>L-시스테인</td><td>황 트림, 위장 불쾌감</td></tr>
+      <tr><td>수크랄로스·당알코올</td><td>장내 미생물 교란, 팽만감</td></tr>
+      <tr><td>인공 향료·산미료 다중</td><td>메스꺼움 유발 가능</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section" id="sku1">
+  <div class="section-header">
+    <div class="section-number">3</div>
+    <h2>SKU 1 (AFTER-1, 액상 50g) 분석</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      현재 처방 평가
+      <span class="card-badge warn">부분 자극 요소 있음</span>
+    </div>
+
+    <div class="split">
+      <div class="split-col good">
+        <div class="split-col-title">위장 친화 요소 ✓</div>
+        <ul>
+          <li><strong>생강추출물 200mg</strong> — 6-진저롤 표준화. 메스꺼움 케어 임상적 근거. 차별화 핵심 자산</li>
+          <li><strong>글리신 625mg</strong> — 장 점막 보호 효과</li>
+          <li><strong>니코틴아미드</strong> (니코틴산 X) — 플러싱 안 일으킴. 좋은 선택</li>
+        </ul>
+      </div>
+      <div class="split-col bad">
+        <div class="split-col-title">위장 자극 우려 ✗</div>
+        <ul>
+          <li><strong>pH 4.0</strong> — 산성. GLP-1 위염·역류 악화 가능</li>
+          <li><strong>비타민C 200mg + 산성 액상</strong> — 자극 가중</li>
+          <li><strong>L-아르기닌 320mg</strong> — 메스꺼움·설사 직접 유발 가능</li>
+          <li><strong>50g 액상 볼륨</strong> — 메스꺼운 환자에게 부담</li>
+          <li><strong>글루콘산마그네슘 100mg</strong> — 일부는 설사</li>
+        </ul>
+      </div>
+    </div>
+
+    <h4>변경 제안</h4>
+    <table>
+      <thead>
+        <tr><th>항목</th><th>현재</th><th>권장</th><th>우선순위</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>L-아르기닌</td>
+          <td class="col-current">320mg</td>
+          <td class="col-recommend">0~100mg 또는 L-시트룰린 대체</td>
+          <td><span class="priority-tag p0">P0</span></td>
+        </tr>
+        <tr>
+          <td>pH</td>
+          <td class="col-current">4.0</td>
+          <td class="col-recommend">4.5~5.0 검토 (안정성 영향 평가)</td>
+          <td><span class="priority-tag p0">P0</span></td>
+        </tr>
+        <tr>
+          <td>비타민C</td>
+          <td class="col-current">200mg</td>
+          <td class="col-recommend">100~130mg 축소</td>
+          <td><span class="priority-tag p1">P1</span></td>
+        </tr>
+        <tr>
+          <td>1포 중량</td>
+          <td class="col-current">50g</td>
+          <td class="col-recommend">30g 옵션 추가 검토</td>
+          <td><span class="priority-tag p2">P2</span></td>
+        </tr>
+        <tr>
+          <td>감미료</td>
+          <td class="col-current">수크랄로스 + 아세설팜K + 스테비아 + 나한과</td>
+          <td class="col-recommend">스테비아·나한과만 (수크랄로스 제거)</td>
+          <td><span class="priority-tag p1">P1</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>신규 추가 권장</h4>
+    <ul>
+      <li><strong>L-글루타민 1,000~2,000mg</strong> — 장 점막 회복. 식품원료 등재. 강력한 추가</li>
+      <li><strong>이눌린 또는 프락토올리고당 500~1,000mg</strong> — 프리바이오틱, 변비 케어</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section" id="sku2">
+  <div class="section-header">
+    <div class="section-number">4</div>
+    <h2>SKU 2 (AFTER-HAIR, 정제 1정) 분석</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      현재 처방 평가
+      <span class="card-badge bad">철분 14mg 직격 문제</span>
+    </div>
+
+    <div class="split">
+      <div class="split-col good">
+        <div class="split-col-title">위장 친화 요소 ✓</div>
+        <ul>
+          <li><strong>정제 제형</strong> — 액상보다 위장 자극 적음</li>
+          <li><strong>비스글리시네이트 킬레이트</strong> — 황산염·산화물 대비 흡수 좋고 자극 적음</li>
+          <li><strong>1정/일</strong> — 부담 적음</li>
+        </ul>
+      </div>
+      <div class="split-col bad">
+        <div class="split-col-title">위장 자극 우려 ✗</div>
+        <ul>
+          <li><strong>철분 14mg ← 가장 큰 문제</strong> — 비스글리시네이트라도 GLP-1 환자에게 메스꺼움·변비 유발 가능성 큼. GLP-1 흔한 부작용을 악화시킴</li>
+          <li><strong>아연 8mg</strong> — 공복 시 메스꺼움 가능</li>
+          <li><strong>MSM 200mg</strong> — 가스·팽만 보고 사례</li>
+          <li><strong>L-시스테인 200mg</strong> — 황 트림</li>
+        </ul>
+      </div>
+    </div>
+
+    <h4>변경 제안</h4>
+    <table>
+      <thead>
+        <tr><th>항목</th><th>현재</th><th>권장</th><th>우선순위</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>철분</td>
+          <td class="col-current">14mg</td>
+          <td class="col-recommend">7~8mg 축소 또는 제거 후 AFTER-1으로 이동</td>
+          <td><span class="priority-tag p0">P0</span></td>
+        </tr>
+        <tr>
+          <td>MSM</td>
+          <td class="col-current">200mg</td>
+          <td class="col-recommend">재검토 (모발 효능 증거 약함 vs 위장 자극)</td>
+          <td><span class="priority-tag p1">P1</span></td>
+        </tr>
+        <tr>
+          <td>L-시스테인</td>
+          <td class="col-current">200mg</td>
+          <td class="col-recommend">유지 + 장용 코팅 검토</td>
+          <td><span class="priority-tag p1">P1</span></td>
+        </tr>
+        <tr>
+          <td>복용 안내</td>
+          <td class="col-current">미명시</td>
+          <td class="col-recommend">"식사와 함께 복용" 라벨 명시</td>
+          <td><span class="priority-tag p0">P0</span></td>
+        </tr>
+        <tr>
+          <td>코팅</td>
+          <td class="col-current">HPMC 일반</td>
+          <td class="col-recommend">장용 코팅(소장 방출) 변경 검토</td>
+          <td><span class="priority-tag p1">P1</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>신규 추가 권장</h4>
+    <ul>
+      <li><strong>프로바이오틱스 1~10억 CFU</strong> — 장 건강. 모발 효과 일부 (gut-skin/hair axis)</li>
+      <li><strong>장용 코팅 변경</strong> — 위벽 자극 회피하고 소장에서 흡수</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section" id="sku3">
+  <div class="section-header">
+    <div class="section-number">5</div>
+    <h2>SKU 3 (AFTER-SKIN, 액상 25/20g) 분석</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      현재 처방 평가
+      <span class="card-badge warn">최저 pH로 가장 산성</span>
+    </div>
+
+    <div class="split">
+      <div class="split-col good">
+        <div class="split-col-title">위장 친화 요소 ✓</div>
+        <ul>
+          <li><strong>글리신 300mg + 프롤린 300mg</strong> — 장 점막 보호</li>
+          <li><strong>콜라겐</strong> — 자체는 위장 자극 적음</li>
+        </ul>
+      </div>
+      <div class="split-col bad">
+        <div class="split-col-title">위장 자극 우려 ✗</div>
+        <ul>
+          <li><strong>pH 3.5~4.0</strong> — AFTER-1보다 더 산성. 가장 자극적</li>
+          <li><strong>비타민C 130mg + 강산성</strong> — 자극 가중</li>
+          <li><strong>베리 농축액 + 구연산 + 사과산</strong> — 산미료 다중. 메스꺼움 유발 가능</li>
+          <li><strong>콜라겐 5,000mg</strong> — 일부 사용자 팽만감 보고 (어류 콜라겐)</li>
+          <li><strong>감미료 (수크랄로스 등)</strong> — 장내 미생물 교란</li>
+        </ul>
+      </div>
+    </div>
+
+    <h4>변경 제안</h4>
+    <table>
+      <thead>
+        <tr><th>항목</th><th>현재</th><th>권장</th><th>우선순위</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>pH</td>
+          <td class="col-current">3.5~4.0</td>
+          <td class="col-recommend">4.5~5.0 (콜라겐 안정성 영향 검토)</td>
+          <td><span class="priority-tag p0">P0</span></td>
+        </tr>
+        <tr>
+          <td>비타민C</td>
+          <td class="col-current">130mg</td>
+          <td class="col-recommend">80~100mg 축소</td>
+          <td><span class="priority-tag p1">P1</span></td>
+        </tr>
+        <tr>
+          <td>산미료</td>
+          <td class="col-current">구연산 + DL-사과산</td>
+          <td class="col-recommend">사과산 단독 또는 양 축소</td>
+          <td><span class="priority-tag p1">P1</span></td>
+        </tr>
+        <tr>
+          <td>감미료</td>
+          <td class="col-current">수크랄로스 + 스테비아</td>
+          <td class="col-recommend">스테비아·나한과만</td>
+          <td><span class="priority-tag p1">P1</span></td>
+        </tr>
+        <tr>
+          <td>향</td>
+          <td class="col-current">베리 또는 레몬</td>
+          <td class="col-recommend">레몬밤 + 페퍼민트 향 검토 (위장 진정)</td>
+          <td><span class="priority-tag p2">P2</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>신규 추가 권장</h4>
+    <ul>
+      <li><strong>L-글루타민 500~1,000mg</strong> — 장 점막 + 콜라겐 합성 시너지</li>
+      <li><strong>마그네슘 비스글리시네이트 50mg</strong> — 콜라겐 합성 보조 + 위장 자극 최소</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section" id="new">
+  <div class="section-header">
+    <div class="section-number">6</div>
+    <h2>GI-Friendly 강화 원료 — 신규 추가 후보</h2>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>원료</th><th>권장 SKU</th><th>이유</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>L-글루타민</strong></td>
+        <td>AFTER-1, AFTER-SKIN</td>
+        <td>장 점막 회복, 임상 근거 풍부, 식품원료</td>
+      </tr>
+      <tr>
+        <td><strong>이눌린 / 프락토올리고당</strong></td>
+        <td>AFTER-1</td>
+        <td>프리바이오틱, 변비 케어</td>
+      </tr>
+      <tr>
+        <td><strong>프로바이오틱스</strong></td>
+        <td>AFTER-HAIR 또는 별도 SKU</td>
+        <td>장-피부/모발 축</td>
+      </tr>
+      <tr>
+        <td><strong>카모마일 추출물</strong></td>
+        <td>AFTER-SKIN</td>
+        <td>위장 진정</td>
+      </tr>
+      <tr>
+        <td><strong>페퍼민트 추출물</strong></td>
+        <td>AFTER-1 보조 향</td>
+        <td>위장 안정</td>
+      </tr>
+      <tr>
+        <td><strong>DGL (감초 추출물)</strong></td>
+        <td>AFTER-1</td>
+        <td>위 점막 보호</td>
+      </tr>
+      <tr>
+        <td><strong>L-카르노신</strong></td>
+        <td>AFTER-1</td>
+        <td>위벽 보호</td>
+      </tr>
+      <tr>
+        <td><strong>사카로마이세스 보울라디</strong></td>
+        <td>별도 GI SKU 검토</td>
+        <td>GLP-1 설사 케어 (특화)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout success">
+    <div class="callout-title">비용 대비 효과 가장 큰 조합</div>
+    <p style="color: var(--text); margin: 0;">
+      <strong>L-글루타민 + 이눌린 + 생강추출물</strong>. 위장 부작용 케어의 3대 축
+      (점막 보호 + 변비 케어 + 메스꺼움 완화)이 한 번에 완성됨.
+      의사가 환자에게 추천할 명확한 임상적 이유 제공.
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section" id="legal">
+  <div class="section-header">
+    <div class="section-number">7</div>
+    <h2>마케팅 표현의 법적 한계</h2>
+  </div>
+
+  <p>차별화는 강하지만 광고 표현은 매우 제한됩니다. 식약처·표시광고법 단속 대상.</p>
+
+  <div class="split">
+    <div class="split-col good">
+      <div class="split-col-title">OK 표현 (심의 통과 가능)</div>
+      <ul>
+        <li>"위장이 예민한 분을 위한 부드러운 포뮬러"</li>
+        <li>"GLP-1 적응기를 위해 설계된 처방"</li>
+        <li>"산성을 낮춘 액상 (pH 5.0)"</li>
+        <li>"생강추출물 200mg + L-글루타민 1,000mg 함유"</li>
+        <li>"비타민C, 결합조직 형성에 필요" (정해진 기능성 문구)</li>
+      </ul>
+    </div>
+    <div class="split-col bad">
+      <div class="split-col-title">NG 표현 (절대 불가)</div>
+      <ul>
+        <li>"메스꺼움 완화" — 의약품적 효능</li>
+        <li>"구토 억제" — 의약품적 효능</li>
+        <li>"위장약 대체" — 의약품 비교</li>
+        <li>"위염 케어" — 질병명 직접 표시</li>
+        <li>"GLP-1 부작용 치료" — 치료 표현</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>우회 전략</h3>
+  <ul>
+    <li><strong>환자 사용 후기</strong> — 의약품적 효능 표현 안 한 범위에서</li>
+    <li><strong>의사 인터뷰</strong> — 의사가 의학적 견해 표현 (브랜드가 직접 주장하는 게 아님)</li>
+    <li><strong>성분 작용 메커니즘 교육</strong> — 효능 직접 표시 X, 메커니즘 설명 OK</li>
+    <li><strong>"위장 케어"라는 카테고리 자체로 포지셔닝</strong> — 효능 약속 없이 라이프스타일 제안</li>
+  </ul>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section" id="oem">
+  <div class="section-header">
+    <div class="section-number">8</div>
+    <h2>한아원·광동 변경 요청 사항</h2>
+  </div>
+
+  <h3>AFTER-1</h3>
+  <ul>
+    <li>L-아르기닌 320mg → 100mg 이하 또는 L-시트룰린으로 변경</li>
+    <li>pH 4.0 → 4.5~5.0 검토 (비타민C 안정성 영향 평가)</li>
+    <li>비타민C 200mg → 130mg 축소</li>
+    <li>L-글루타민 1,000~2,000mg 추가 검토</li>
+    <li>이눌린 500mg 추가 검토</li>
+    <li>수크랄로스 제거, 스테비아·나한과만 유지</li>
+  </ul>
+
+  <h3>AFTER-HAIR</h3>
+  <ul>
+    <li>철분 14mg → 7~8mg 축소 또는 제거</li>
+    <li>MSM 200mg 재검토 (효능 증거·위장 자극 트레이드오프)</li>
+    <li>장용 코팅 변경 검토</li>
+    <li>"식사와 함께 복용" 라벨 명시</li>
+    <li>프로바이오틱스 추가 검토 (별도 캡슐 또는 동일 정제 가능 여부)</li>
+  </ul>
+
+  <h3>AFTER-SKIN</h3>
+  <ul>
+    <li>pH 3.5~4.0 → 4.5~5.0 검토 (콜라겐 안정성 영향 평가)</li>
+    <li>비타민C 130mg → 80~100mg 축소</li>
+    <li>구연산+사과산 → 사과산 단독 또는 양 축소</li>
+    <li>수크랄로스 제거</li>
+    <li>L-글루타민 500~1,000mg 추가 검토</li>
+    <li>레몬밤·페퍼민트 향 검토</li>
+  </ul>
+
+  <div class="callout danger">
+    <div class="callout-title">가장 시급한 3가지 (P0)</div>
+    <p style="color: var(--text); margin: 0;">
+      1. <strong>AFTER-HAIR 철분 14mg</strong> — GLP-1 환자에게 직접적 위장 부작용. 즉시 조정<br>
+      2. <strong>AFTER-1 L-아르기닌 320mg + pH 4.0</strong> — 위장 자극 가중. 즉시 조정<br>
+      3. <strong>AFTER-SKIN pH 3.5~4.0</strong> — 가장 산성. GLP-1 부작용 악화 가능. 즉시 조정
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="callout info">
+    <div class="callout-title">냉정 결론</div>
+    <p style="color: var(--text); margin: 0;">
+      "위장 자극 최소화"는 매우 강력한 차별화. 단 <strong>현재 처방은 이 약속을 일부 깨고 있음.</strong>
+      특히 AFTER-HAIR의 철분 14mg, AFTER-1의 L-아르기닌 320mg + pH 4.0, AFTER-SKIN의 pH 3.5~4.0가
+      모두 GLP-1 환자 위장 부작용을 악화시킬 수 있는 처방.
+      이 셋만 수정해도 차별화 메시지가 진실해지며, 추가로 <strong>L-글루타민·이눌린·프로바이오틱스</strong>를
+      투입하면 "장 점막 + 변비 + 메스꺼움" 3대 케어 트라이앵글이 완성되어
+      의사 추천의 임상적 정당성이 갖춰짐.
+    </p>
+  </div>
+</div>
+
+<div class="footer">
+  GLPH GI Tolerance Strategy · 2026.05 · Hanah One Co.
+</div>
+
+</main>
+
+</body>
+</html>
